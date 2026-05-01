@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Emam</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #000;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+    }
+
+    /* شاشة البداية */
+    #startScreen {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background: black;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        z-index: 10;
+    }
+
+    #startScreen h1 {
+        color: gold;
+        margin-bottom: 20px;
+        letter-spacing: 3px;
+    }
+
+    button {
+        padding: 15px 40px;
+        font-size: 20px;
+        border: none;
+        background: gold;
+        color: black;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 20px gold;
+    }
+
+    canvas {
+        display: block;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+    <h1>Welcome to Emam</h1>
+    <button onclick="start()">START</button>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+let textPoints = [];
+
+function start() {
+    document.getElementById("startScreen").style.display = "none";
+    createText();
+    animate();
+}
+
+/* نحول النص لنقاط */
+function createText() {
+    const tempCanvas = document.createElement("canvas");
+    const tempCtx = tempCanvas.getContext("2d");
+
+    tempCanvas.width = canvas.width;
+    tempCanvas.height = canvas.height;
+
+    tempCtx.fillStyle = "white";
+    tempCtx.font = "bold 100px Arial";
+    tempCtx.textAlign = "center";
+    tempCtx.fillText("عايز فلوس", canvas.width/2, canvas.height/2);
+
+    const data = tempCtx.getImageData(0,0,canvas.width,canvas.height).data;
+
+    for (let y = 0; y < canvas.height; y += 6) {
+        for (let x = 0; x < canvas.width; x += 6) {
+            let index = (y * canvas.width + x) * 4;
+            if (data[index+3] > 128) {
+                textPoints.push({x, y});
+            }
+        }
+    }
+
+    for (let i = 0; i < textPoints.length; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            tx: textPoints[i].x,
+            ty: textPoints[i].y,
+            speed: Math.random() * 0.05 + 0.02
+        });
+    }
+}
+
+/* الحركة */
+function animate() {
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    particles.forEach(p => {
+        p.x += (p.tx - p.x) * p.speed;
+        p.y += (p.ty - p.y) * p.speed;
+
+        ctx.fillStyle = "gold";
+        ctx.fillRect(p.x, p.y, 2, 2);
+    });
+
+    requestAnimationFrame(animate);
+}
+
+</script>
+
+</body>
+</html>
